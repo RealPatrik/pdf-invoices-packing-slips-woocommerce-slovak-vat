@@ -1,0 +1,53 @@
+.sk-invoice-items .quantity {
+	width: 11%;
+	text-align: center;
+}
+
+.sk-invoice-items .sk-unit-net {
+	width: 20%;
+}
+
+.sk-invoice-items .sk-item-rate {
+	width: 14%;
+}
+
+.sk-invoice-items .price {
+	width: 15%;
+}
+
+.sk-invoice-items .sk-unit-net,
+.sk-invoice-items .sk-item-rate,
+.sk-invoice-items .price {
+	text-align: right;
+}
+
+.sk-tax-title {
+	margin-top: 7mm;
+	margin-bottom: 2mm;
+	page-break-after: avoid;
+}
+
+.sk-tax-summary {
+	width: 100%;
+}
+
+.sk-tax-summary th,
+.sk-tax-summary td {
+	padding: 0.5em 0.375em;
+	border-bottom: 1px solid #ccc;
+	text-align: right;
+}
+
+.sk-tax-summary th {
+	background-color: #eee;
+}
+
+.sk-tax-summary th:first-child,
+.sk-tax-summary td:first-child {
+	text-align: left;
+}
+
+.sk-tax-note {
+	margin-top: 2mm;
+	font-size: 8pt;
+}
