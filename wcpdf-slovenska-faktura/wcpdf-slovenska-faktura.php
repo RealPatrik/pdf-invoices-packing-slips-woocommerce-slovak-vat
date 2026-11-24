@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Slovenská PDF faktúra pre WooCommerce
  * Description: Šablóna faktúry s jednotkovou cenou bez DPH a rekapituláciou DPH podľa sadzieb pre PDF Invoices & Packing Slips.
- * Version: 1.0.0
+ * Version: 1.0.1
  * Requires PHP: 7.4
  * Requires Plugins: woocommerce, woocommerce-pdf-invoices-packing-slips
  * License: GPL-3.0-or-later

@@ -5,14 +5,15 @@ Slovenská PDF faktúra pre WooCommerce je samostatná nadstavba pre [PDF Invoic
 ## Obsah šablóny
 
 - Jednotková cena bez DPH a sadzba DPH pri položkách
-- Rekapitulácia základu dane a DPH podľa sadzieb vrátane účtovanej dopravy
-- Samostatne vyčíslená doprava bez DPH v rekapitulácii
+- Doprava ako samostatný riadok pod tovarom s cenou bez DPH, sadzbou a cenou s DPH
+- Kompaktný rozpis základu dane a DPH podľa sadzieb vrátane účtovanej dopravy
+- Súčet DPH pri viacerých sadzbách a zvýraznená celková cena
 
 Šablóna číta sadzby a sumy uložené v objednávke WooCommerce. Ak uložené údaje neumožňujú zostaviť spoľahlivý rozpis, PDF označí rekapituláciu ako neúplnú.
 
 ## Inštalácia
 
-1. Stiahni súbor `wcpdf-slovenska-faktura-1.0.0.zip` zo sekcie [Releases](https://github.com/RealPatrik/pdf-invoices-packing-slips-woocommerce-slovak-vat/releases/latest).
+1. Stiahni súbor `wcpdf-slovenska-faktura-1.0.1.zip` zo sekcie [Releases](https://github.com/RealPatrik/pdf-invoices-packing-slips-woocommerce-slovak-vat/releases/latest).
 2. Vo WordPresse otvor **Pluginy → Pridať nový → Nahrať plugin**, nahraj ZIP a aktivuj doplnok.
 3. V **WooCommerce → PDF Invoices → Všeobecné → Zvoľte šablónu** vyber **Slovenska-faktura**.
 4. V náhľade skontroluj sumy a rozpis podľa sadzieb. Ak e-shop staršie faktúry generuje znova, skontroluj aj opätovné stiahnutie vystaveného dokladu.

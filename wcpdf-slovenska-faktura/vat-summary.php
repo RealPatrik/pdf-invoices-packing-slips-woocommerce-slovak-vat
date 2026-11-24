@@ -34,7 +34,6 @@ function get_vat_summary( \WC_Order $order ): array {
 			$rows[ $key ] = array(
 				'label'        => $label,
 				'base'         => 0.0,
-				'shipping'     => 0.0,
 				'tax'          => 0.0,
 				'has_base'     => false,
 				'base_unknown' => false,
@@ -83,16 +82,12 @@ function get_vat_summary( \WC_Order $order ): array {
 			$total = (float) $item->get_total( 'edit' );
 			$rows[ $key ]['has_base'] = true;
 			$rows[ $key ]['base'] += $total;
-			if ( 'shipping' === $item->get_type() ) {
-				$rows[ $key ]['shipping'] += $total;
-			}
 		}
 	}
 
 	foreach ( $rows as &$row ) {
 		if ( $row['base_unknown'] || ! $row['has_base'] ) {
 			$row['base']     = null;
-			$row['shipping'] = null;
 			$has_missing_tax = true;
 		}
 	}

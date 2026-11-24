@@ -4,7 +4,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 require_once dirname( __DIR__, 2 ) . '/vat-summary.php';
-$vat = \WCPDF_Slovenska_Faktura\get_vat_summary( $this->order );
+$vat           = \WCPDF_Slovenska_Faktura\get_vat_summary( $this->order );
+$shipping_rows = $this->order->get_items( 'shipping' );
+$total_vat     = (float) $this->order->get_total_tax();
 ?>
 
 <?php do_action( 'wpo_wcpdf_before_document', $this->get_type(), $this->order ); ?>
@@ -155,10 +157,40 @@ $vat = \WCPDF_Slovenska_Faktura\get_vat_summary( $this->order );
 				<td class="price"><?php echo wp_kses_post( $item['price'] ); ?></td>
 			</tr>
 		<?php endforeach; ?>
+		<?php foreach ( $shipping_rows as $item_id => $shipping ) : ?>
+			<?php $shipping_net = (float) $shipping->get_total(); ?>
+			<tr class="sk-shipping-item">
+				<td class="product"><?php echo esc_html( $shipping->get_name() ? 'Doprava - ' . $shipping->get_name() : 'Doprava' ); ?></td>
+				<td class="quantity">1</td>
+				<td class="sk-unit-net"><?php echo wp_kses_post( $this->format_price( $shipping_net ) ); ?></td>
+				<td class="sk-item-rate"><?php echo esc_html( $vat['item_rates'][ $item_id ] ?? '—' ); ?></td>
+				<td class="price"><?php echo wp_kses_post( $this->format_price( $shipping_net + (float) $shipping->get_total_tax() ) ); ?></td>
+			</tr>
+		<?php endforeach; ?>
 	</tbody>
 </table>
 
-<table class="notes-totals">
+<?php
+// Keep adjustments from the WooCommerce totals, alongside the item and VAT tables.
+$totals = $this->get_woocommerce_totals();
+unset( $totals['cart_subtotal'], $totals['order_total'], $totals['tax'], $totals['payment_method'] );
+foreach ( array_keys( $this->order->get_tax_totals() ) as $tax_code ) {
+	unset( $totals[ sanitize_title( $tax_code ) ] );
+}
+if ( $shipping_rows ) {
+	unset( $totals['shipping'] );
+}
+if ( isset( $totals['discount'] ) ) {
+	$totals['discount']['value'] = $this->format_price( -$this->order->get_total_discount( false ) );
+}
+foreach ( $this->get_order_fees( 'incl' ) as $fee_id => $fee ) {
+	if ( isset( $totals[ 'fee_' . $fee_id ] ) ) {
+		$totals[ 'fee_' . $fee_id ]['value'] = $fee['value'];
+	}
+}
+?>
+
+<table class="notes-totals sk-invoice-totals">
 	<tbody>
 		<tr class="no-borders">
 			<td class="no-borders notes-cell">
@@ -180,47 +212,53 @@ $vat = \WCPDF_Slovenska_Faktura\get_vat_summary( $this->order );
 				<?php do_action( 'wpo_wcpdf_after_customer_notes', $this->get_type(), $this->order ); ?>
 			</td>
 			<td class="no-borders totals-cell">
-				<table class="totals">
-					<tfoot>
-						<?php foreach ( $this->get_woocommerce_totals() as $key => $total ) : ?>
+				<table class="sk-tax-summary">
+					<colgroup>
+						<col class="sk-rate-column">
+						<col class="sk-base-column">
+						<col class="sk-tax-column">
+					</colgroup>
+					<tbody>
+						<?php foreach ( $totals as $key => $total ) : ?>
 							<tr class="<?php echo esc_attr( $key ); ?>">
-								<th class="description"><?php echo esc_html( $total['label'] ); ?></th>
-								<td class="price"><span class="totals-price"><?php echo esc_html( $total['value'] ); ?></span></td>
+								<th scope="row" colspan="2"><?php echo esc_html( $total['label'] ); ?></th>
+								<td class="sk-summary-amount"><?php echo wp_kses_post( $total['value'] ); ?></td>
 							</tr>
 						<?php endforeach; ?>
-					</tfoot>
+						<?php if ( $vat['rows'] ) : ?>
+							<tr class="sk-tax-header">
+								<th scope="col">Sadzba DPH</th>
+								<th scope="col" class="sk-summary-amount">Základ dane</th>
+								<th scope="col" class="sk-summary-amount">DPH</th>
+							</tr>
+							<?php foreach ( $vat['rows'] as $row ) : ?>
+								<tr>
+									<td><?php echo esc_html( $row['label'] ); ?></td>
+									<td class="sk-summary-amount"><?php echo null === $row['base'] ? '—' : wp_kses_post( $this->format_price( $row['base'] ) ); ?></td>
+									<td class="sk-summary-amount"><?php echo wp_kses_post( $this->format_price( $row['tax'] ) ); ?></td>
+								</tr>
+							<?php endforeach; ?>
+						<?php endif; ?>
+						<?php if ( count( $vat['rows'] ) > 1 || ( ! $vat['rows'] && 0.0 !== $total_vat ) ) : ?>
+							<tr class="sk-total-vat">
+								<th scope="row" colspan="2">DPH spolu</th>
+								<td class="sk-summary-amount"><?php echo wp_kses_post( $this->format_price( $total_vat ) ); ?></td>
+							</tr>
+						<?php endif; ?>
+						<tr class="sk-summary-gap" aria-hidden="true"><td colspan="3"></td></tr>
+						<tr class="sk-grand-total">
+							<th scope="row" colspan="2"><?php echo $vat['rows'] || 0.0 !== $total_vat ? 'Celkom s DPH' : 'Celkom'; ?></th>
+							<td class="sk-summary-amount"><?php echo wp_kses_post( $this->format_price( $this->order->get_total() ) ); ?></td>
+						</tr>
+					</tbody>
 				</table>
+				<?php if ( $vat['has_missing_tax'] ) : ?>
+					<p class="sk-tax-note">Rozpis DPH je neúplný. Skontrolujte daňové údaje objednávky.</p>
+				<?php endif; ?>
 			</td>
 		</tr>
 	</tbody>
 </table>
-
-<?php if ( $vat['rows'] ) : ?>
-	<h3 class="sk-tax-title">Rekapitulácia DPH</h3>
-	<table class="sk-tax-summary">
-		<thead>
-			<tr>
-				<th scope="col">Sadzba DPH</th>
-				<th scope="col">Základ dane vrátane dopravy</th>
-				<th scope="col">Z toho doprava bez DPH</th>
-				<th scope="col">DPH</th>
-			</tr>
-		</thead>
-		<tbody>
-			<?php foreach ( $vat['rows'] as $row ) : ?>
-				<tr>
-					<td><?php echo esc_html( $row['label'] ); ?></td>
-					<td><?php echo null === $row['base'] ? '—' : wp_kses_post( $this->format_price( $row['base'] ) ); ?></td>
-					<td><?php echo null === $row['shipping'] ? '—' : wp_kses_post( $this->format_price( $row['shipping'] ) ); ?></td>
-					<td><?php echo wp_kses_post( $this->format_price( $row['tax'] ) ); ?></td>
-				</tr>
-			<?php endforeach; ?>
-		</tbody>
-	</table>
-<?php endif; ?>
-<?php if ( $vat['has_missing_tax'] ) : ?>
-	<p class="sk-tax-note">Rozpis DPH je neúplný. Skontrolujte daňové údaje objednávky.</p>
-<?php endif; ?>
 
 <?php do_action( 'wpo_wcpdf_after_order_details', $this->get_type(), $this->order ); ?>
 

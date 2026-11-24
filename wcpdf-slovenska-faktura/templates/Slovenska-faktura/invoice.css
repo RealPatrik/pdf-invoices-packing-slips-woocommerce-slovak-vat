@@ -21,30 +21,69 @@
 	text-align: right;
 }
 
-.sk-tax-title {
-	margin-top: 7mm;
-	margin-bottom: 2mm;
-	page-break-after: avoid;
+.notes-totals.sk-invoice-totals {
+	margin-top: 6mm;
+}
+
+.sk-invoice-totals .notes-cell {
+	width: 48%;
+}
+
+.sk-invoice-totals .totals-cell {
+	width: 52%;
 }
 
 .sk-tax-summary {
 	width: 100%;
+	table-layout: fixed;
+}
+
+.sk-tax-summary .sk-rate-column {
+	width: 40%;
+}
+
+.sk-tax-summary .sk-base-column,
+.sk-tax-summary .sk-tax-column {
+	width: 30%;
 }
 
 .sk-tax-summary th,
 .sk-tax-summary td {
-	padding: 0.5em 0.375em;
+	padding: 0.5em 0.8em;
+	border-top: 0;
 	border-bottom: 1px solid #ccc;
+}
+
+.sk-tax-summary .sk-summary-amount {
 	text-align: right;
 }
 
-.sk-tax-summary th {
+.sk-tax-summary .sk-tax-header th {
 	background-color: #eee;
 }
 
-.sk-tax-summary th:first-child,
-.sk-tax-summary td:first-child {
-	text-align: left;
+.sk-tax-summary .sk-total-vat td,
+.sk-tax-summary .sk-grand-total td {
+	font-weight: bold;
+}
+
+.sk-tax-summary .sk-summary-gap td {
+	padding: 0;
+	height: 1.5mm;
+	border: 0;
+}
+
+.sk-tax-summary .sk-grand-total th,
+.sk-tax-summary .sk-grand-total td {
+	background-color: #f2f2f2;
+	border-top: 0.8pt solid #222;
+	border-bottom: 0;
+	padding: 0.7em 0.8em;
+	vertical-align: middle;
+}
+
+.sk-tax-summary .sk-grand-total td {
+	font-size: 12pt;
 }
 
 .sk-tax-note {
